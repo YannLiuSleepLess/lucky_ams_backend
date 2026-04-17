@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.employeeattendance.infra.persistence.mapper.OvertimeMpMapper">
+
+    <select id="pageByDepartmentIdAndConditions"
+            resultType="com.example.employeeattendance.infra.persistence.dto.OvertimeApplicationDO">
+        SELECT * FROM overtime_application
+        WHERE department_id = #{departmentId}
+        AND DATE_FORMAT(work_date, '%Y-%m') = #{yearMonth}
+        <if test="state != null and state != ''">
+            AND state = #{state}
+        </if>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByDepartmentIdAndConditions" resultType="long">
+        SELECT COUNT(*) FROM overtime_application
+        WHERE department_id = #{departmentId}
+        AND DATE_FORMAT(work_date, '%Y-%m') = #{yearMonth}
+        <if test="state != null and state != ''">
+            AND state = #{state}
+        </if>
+    </select>
+
+    <select id="pageByConditions"
+            resultType="com.example.employeeattendance.infra.persistence.dto.OvertimeApplicationDO">
+        SELECT o.* FROM overtime_application o
+        LEFT JOIN employee_user u ON o.user_id = u.id
+        WHERE 1=1
+        <if test="username != null and username != ''">
+            AND u.username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="departmentId != null">
+            AND o.department_id = #{departmentId}
+        </if>
+        <if test="state != null and state != ''">
+            AND o.state = #{state}
+        </if>
+        <if test="startDate != null">
+            AND o.work_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND o.work_date &lt;= #{endDate}
+        </if>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByConditions" resultType="long">
+        SELECT COUNT(*) FROM overtime_application o
+        LEFT JOIN employee_user u ON o.user_id = u.id
+        WHERE 1=1
+        <if test="username != null and username != ''">
+            AND u.username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="departmentId != null">
+            AND o.department_id = #{departmentId}
+        </if>
+        <if test="state != null and state != ''">
+            AND o.state = #{state}
+        </if>
+        <if test="startDate != null">
+            AND o.work_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND o.work_date &lt;= #{endDate}
+        </if>
+    </select>
+
+</mapper>

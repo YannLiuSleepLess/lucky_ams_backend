@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.employeeattendance.infra.persistence.mapper.UserMpMapper">
+
+    <!-- 根据ID列表批量查询用户 -->
+    <select id="selectByIds" resultType="com.example.employeeattendance.infra.persistence.dto.UserDO">
+        select * from employee_user where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 根据条件分页查询用户 -->
+    <select id="selectPageUsersByConditions" resultType="com.example.employeeattendance.infra.persistence.dto.UserDO">
+        select * from employee_user
+        where 1=1
+        <if test="username != null and username != ''">
+            and username like concat('%', #{username}, '%')
+        </if>
+        <if test="departmentId != null">
+            and department_id = #{departmentId}
+        </if>
+        <if test="role != null and role != ''">
+            and role = #{role}
+        </if>
+        order by id desc
+        limit #{offset}, #{size}
+    </select>
+
+    <!-- 根据条件统计用户数量 -->
+    <select id="countUsersByConditions" resultType="long">
+        select count(*) from employee_user
+        where 1=1
+        <if test="username != null and username != ''">
+            and username like concat('%', #{username}, '%')
+        </if>
+        <if test="departmentId != null">
+            and department_id = #{departmentId}
+        </if>
+        <if test="role != null and role != ''">
+            and role = #{role}
+        </if>
+    </select>
+
+</mapper>
